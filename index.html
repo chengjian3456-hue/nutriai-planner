@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriAI Planner — Your AI Nutrition Coach</title>
+  <meta name="description" content="Generate personalized meal and fitness plans in seconds with NutriAI Planner." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+          },
+          boxShadow: {
+            'soft': '0 2px 8px -2px rgba(16, 185, 129, 0.08), 0 8px 24px -4px rgba(15, 23, 42, 0.06)',
+            'soft-lg': '0 4px 12px -2px rgba(16, 185, 129, 0.12), 0 16px 40px -8px rgba(15, 23, 42, 0.1)',
+            'glow': '0 0 0 1px rgba(16, 185, 129, 0.15), 0 12px 40px -12px rgba(16, 185, 129, 0.35)',
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.6s ease-out forwards',
+            'fade-in': 'fadeIn 0.5s ease-out forwards',
+            'float': 'float 6s ease-in-out infinite',
+            'shimmer': 'shimmer 2.5s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(16px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '200% 0' },
+              '100%': { backgroundPosition: '-200% 0' },
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gradient-mesh {
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.18), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 0%, rgba(52, 211, 153, 0.12), transparent),
+        radial-gradient(ellipse 50% 30% at 0% 20%, rgba(167, 243, 208, 0.25), transparent),
+        linear-gradient(180deg, #fafafa 0%, #ffffff 45%, #f8fafc 100%);
+    }
+    .text-gradient {
+      background: linear-gradient(135deg, #059669 0%, #10b981 45%, #34d399 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      border-radius: 1rem;
+      background: linear-gradient(to bottom right, #059669, #10b981);
+      padding: 0.875rem 1.5rem;
+      font-weight: 500;
+      color: #fff;
+      box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.12), 0 16px 40px -8px rgba(15, 23, 42, 0.1);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px -4px rgba(16, 185, 129, 0.45), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+    }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none !important;
+      pointer-events: none;
+    }
+    .btn-ghost {
+      border-radius: 1rem;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0.875rem 1.5rem;
+      font-weight: 500;
+      color: #334155;
+      backdrop-filter: blur(4px);
+      transition: border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .btn-ghost:hover {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(255, 255, 255, 1);
+      box-shadow: 0 4px 20px -4px rgba(16, 185, 129, 0.15);
+      transform: translateY(-2px);
+    }
+    .nav-link {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #475569;
+      transition: color 0.2s ease;
+    }
+    .nav-link:hover { color: #047857; }
+    .card-elevated {
+      border-radius: 1.5rem;
+      border: 1px solid rgba(241, 245, 249, 0.85);
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 2px 8px -2px rgba(16, 185, 129, 0.08), 0 8px 24px -4px rgba(15, 23, 42, 0.06);
+      backdrop-filter: blur(20px);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+    .card-elevated:hover {
+      border-color: #d1fae5;
+      box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.12), 0 16px 40px -8px rgba(15, 23, 42, 0.1);
+      transform: translateY(-2px);
+    }
+    .stagger > * { opacity: 0; animation: fadeUp 0.5s ease-out forwards; }
+    .stagger > *:nth-child(1) { animation-delay: 0.05s; }
+    .stagger > *:nth-child(2) { animation-delay: 0.1s; }
+    .stagger > *:nth-child(3) { animation-delay: 0.15s; }
+    .stagger > *:nth-child(4) { animation-delay: 0.2s; }
+    .stagger > *:nth-child(5) { animation-delay: 0.25s; }
+    .stagger > *:nth-child(6) { animation-delay: 0.3s; }
+    .stagger > *:nth-child(7) { animation-delay: 0.35s; }
+    #results-panel { display: none; }
+    #results-panel.visible { display: block; animation: fadeUp 0.55s ease-out forwards; }
+  </style>
+</head>
+<body class="font-sans text-slate-800 antialiased gradient-mesh min-h-screen">
+
+  <!-- Nav -->
+  <header class="fixed top-0 z-50 w-full border-b border-white/40 bg-white/70 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <a href="#" class="group flex items-center gap-2">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-glow transition-transform duration-300 group-hover:scale-105">
+          <i data-lucide="leaf" class="h-5 w-5"></i>
+        </span>
+        <span class="text-lg font-semibold tracking-tight text-slate-900">NutriAI<span class="text-brand-600"> Planner</span></span>
+      </a>
+      <div class="flex max-w-[42vw] flex-1 justify-center overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] sm:max-w-none md:block md:flex-initial md:overflow-visible [&::-webkit-scrollbar]:hidden">
+        <div class="flex shrink-0 items-center gap-3 sm:gap-6 md:gap-8">
+          <a href="#hero" class="nav-link whitespace-nowrap">Home</a>
+          <a href="#features" class="nav-link whitespace-nowrap">Features</a>
+          <a href="#pricing" class="nav-link whitespace-nowrap">Pricing</a>
+          <a href="#contact" class="nav-link whitespace-nowrap">Contact</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <button type="button" class="btn-ghost hidden px-4 py-2 text-sm sm:inline-flex">Login</button>
+        <a href="#planner" class="btn-primary inline-flex items-center gap-2 px-4 py-2 text-sm sm:px-5">
+          <i data-lucide="sparkles" class="h-4 w-4"></i>
+          <span class="hidden sm:inline">Get Started</span>
+          <span class="sm:hidden">Start</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="pt-24">
+    <!-- Hero -->
+    <section id="hero" class="relative overflow-hidden px-4 pb-20 pt-8 sm:px-6 lg:px-8 lg:pb-28 lg:pt-12">
+      <div class="pointer-events-none absolute -right-32 top-20 h-96 w-96 rounded-full bg-brand-200/30 blur-3xl"></div>
+      <div class="pointer-events-none absolute -left-20 bottom-0 h-72 w-72 rounded-full bg-emerald-100/40 blur-3xl"></div>
+      <div class="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:items-center lg:gap-16">
+        <div class="stagger">
+          <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-brand-200/60 bg-white/60 px-4 py-1.5 text-xs font-medium uppercase tracking-wider text-brand-700 shadow-sm">
+            <i data-lucide="cpu" class="h-3.5 w-3.5"></i>
+            Powered by adaptive AI
+          </p>
+          <h1 class="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
+            Your <span class="text-gradient">AI Nutrition</span> Coach
+          </h1>
+          <p class="mt-5 max-w-lg text-lg leading-relaxed text-slate-600">
+            Generate personalized meal and fitness plans in seconds.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-4">
+            <a href="#planner" class="btn-primary inline-flex items-center gap-2">
+              <i data-lucide="wand-2" class="h-4 w-4"></i>
+              Generate Plan
+            </a>
+            <button type="button" id="btn-try-demo" class="btn-ghost inline-flex items-center gap-2">
+              <i data-lucide="play-circle" class="h-4 w-4 text-brand-600"></i>
+              Try Demo
+            </button>
+          </div>
+          <div class="mt-10 flex items-center gap-6 text-sm text-slate-500">
+            <div class="flex -space-x-2">
+              <div class="h-9 w-9 rounded-full border-2 border-white bg-gradient-to-br from-brand-300 to-brand-500"></div>
+              <div class="h-9 w-9 rounded-full border-2 border-white bg-gradient-to-br from-slate-300 to-slate-500"></div>
+              <div class="h-9 w-9 rounded-full border-2 border-white bg-gradient-to-br from-amber-200 to-amber-400"></div>
+            </div>
+            <p><span class="font-semibold text-slate-800">12k+</span> plans generated this month</p>
+          </div>
+        </div>
+        <!-- Hero visual -->
+        <div class="relative lg:pl-4">
+          <div class="animate-float relative mx-auto max-w-md">
+            <div class="card-elevated relative overflow-hidden p-6 shadow-soft-lg">
+              <div class="absolute right-0 top-0 h-32 w-32 rounded-full bg-brand-100/50 blur-2xl"></div>
+              <div class="relative flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-medium uppercase tracking-widest text-brand-600">Today</p>
+                  <p class="mt-1 text-2xl font-semibold text-slate-900">1,842 <span class="text-base font-normal text-slate-500">kcal</span></p>
+                </div>
+                <span class="rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700">On track</span>
+              </div>
+              <div class="relative mt-6 grid grid-cols-3 gap-3">
+                <div class="rounded-2xl bg-slate-50 p-3 text-center">
+                  <p class="text-xs text-slate-500">Protein</p>
+                  <p class="mt-1 text-sm font-semibold text-slate-800">124g</p>
+                </div>
+                <div class="rounded-2xl bg-slate-50 p-3 text-center">
+                  <p class="text-xs text-slate-500">Carbs</p>
+                  <p class="mt-1 text-sm font-semibold text-slate-800">198g</p>
+                </div>
+                <div class="rounded-2xl bg-slate-50 p-3 text-center">
+                  <p class="text-xs text-slate-500">Fat</p>
+                  <p class="mt-1 text-sm font-semibold text-slate-800">58g</p>
+                </div>
+              </div>
+              <div class="relative mt-6 space-y-2">
+                <div class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
+                    <i data-lucide="sunrise" class="h-5 w-5"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-slate-900">Greek yogurt bowl</p>
+                    <p class="text-xs text-slate-500">Breakfast · 420 kcal</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 rounded-2xl border border-slate-100 bg-white p-3">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <i data-lucide="bowl-food" class="h-5 w-5"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium text-slate-900">Mediterranean grain salad</p>
+                    <p class="text-xs text-slate-500">Lunch · 580 kcal</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="absolute -bottom-4 -left-4 hidden rounded-2xl border border-white/80 bg-white/95 p-4 shadow-soft-lg backdrop-blur sm:block">
+              <div class="flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white">
+                  <i data-lucide="activity" class="h-5 w-5"></i>
+                </div>
+                <div>
+                  <p class="text-xs text-slate-500">Next workout</p>
+                  <p class="text-sm font-semibold text-slate-900">HIIT · 28 min</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Planner + Results -->
+    <section id="planner" class="scroll-mt-24 border-y border-slate-100/80 bg-white/50 px-4 py-20 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Build your plan</h2>
+          <p class="mt-3 text-slate-600">Tell us about you — OpenRouter + DeepSeek (free) will return structured JSON and we’ll render it instantly.</p>
+        </div>
+
+        <div class="mt-12 grid gap-10 lg:grid-cols-12">
+          <!-- Form -->
+          <div class="card-elevated p-6 shadow-soft-lg sm:p-8 lg:col-span-5">
+            <h3 class="flex items-center gap-2 text-lg font-semibold text-slate-900">
+              <i data-lucide="clipboard-list" class="h-5 w-5 text-brand-600"></i>
+              Your profile
+            </h3>
+            <form id="plan-form" class="mt-6 space-y-5">
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500">Age</label>
+                  <input name="age" type="number" min="16" max="100" value="28" required class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition-all focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/20" />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500">Gender</label>
+                  <select name="gender" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition-all focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/20">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500">Height (cm)</label>
+                  <input name="height" type="number" min="120" max="230" value="175" required class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition-all focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/20" />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500">Weight (kg)</label>
+                  <input name="weight" type="number" min="40" max="200" value="72" required class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition-all focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/20" />
+                </div>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500">Goal</label>
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <label class="group cursor-pointer">
+                    <input type="radio" name="goal" value="lose" class="peer sr-only" checked />
+                    <div class="rounded-xl border border-slate-200 bg-white px-3 py-3 text-center text-sm font-medium text-slate-700 transition-all peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-800 hover:border-brand-200">
+                      <i data-lucide="trending-down" class="mx-auto mb-1 h-4 w-4 text-slate-400 peer-checked:text-brand-600"></i>
+                      Lose Weight
+                    </div>
+                  </label>
+                  <label class="group cursor-pointer">
+                    <input type="radio" name="goal" value="muscle" class="peer sr-only" />
+                    <div class="rounded-xl border border-slate-200 bg-white px-3 py-3 text-center text-sm font-medium text-slate-700 transition-all peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-800 hover:border-brand-200">
+                      <i data-lucide="dumbbell" class="mx-auto mb-1 h-4 w-4 text-slate-400"></i>
+                      Build Muscle
+                    </div>
+                  </label>
+                  <label class="group cursor-pointer">
+                    <input type="radio" name="goal" value="healthy" class="peer sr-only" />
+                    <div class="rounded-xl border border-slate-200 bg-white px-3 py-3 text-center text-sm font-medium text-slate-700 transition-all peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-800 hover:border-brand-200">
+                      <i data-lucide="heart-pulse" class="mx-auto mb-1 h-4 w-4 text-slate-400"></i>
+                      Stay Healthy
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-500">Diet preference</label>
+                <select name="diet" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm outline-none transition-all focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-500/20">
+                  <option value="balanced">Balanced</option>
+                  <option value="vegan">Vegan</option>
+                  <option value="keto">Keto</option>
+                  <option value="highprotein">High Protein</option>
+                </select>
+              </div>
+
+              <div class="rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/80 to-white p-4">
+                <label for="openrouter-key" class="mb-1.5 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-brand-800">
+                  <i data-lucide="key" class="h-4 w-4"></i>
+                  OpenRouter API Key
+                </label>
+                <input id="openrouter-key" type="password" autocomplete="off" placeholder="sk-or-..." class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition-all focus:border-brand-400 focus:ring-2 focus:ring-brand-500/20" />
+                <label class="mt-3 flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+                  <input id="remember-key" type="checkbox" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                  Remember key in this browser tab (session only)
+                </label>
+                <p class="mt-2 text-[11px] leading-relaxed text-slate-500">
+                  Keys are sent only to <span class="font-medium text-slate-700">openrouter.ai</span> from your browser. For production, use a small backend proxy instead of exposing keys in the client.
+                  If the request is blocked by CORS, open this page via a local static server (for example <code class="rounded bg-slate-100 px-1">npx serve .</code>) instead of double-clicking the file.
+                </p>
+              </div>
+
+              <p id="api-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"></p>
+
+              <button type="submit" id="btn-generate" class="btn-primary flex w-full items-center justify-center gap-2 py-4 text-base">
+                <i data-lucide="sparkles" class="h-5 w-5"></i>
+                Generate My Plan
+              </button>
+            </form>
+          </div>
+
+          <!-- Results -->
+          <div class="lg:col-span-7">
+            <div id="results-placeholder" class="card-elevated flex h-full min-h-[420px] flex-col items-center justify-center border-dashed border-slate-200 p-10 text-center">
+              <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+                <i data-lucide="layout-dashboard" class="h-8 w-8"></i>
+              </div>
+              <p class="mt-4 text-lg font-medium text-slate-800">Your AI summary will appear here</p>
+              <p class="mt-2 max-w-sm text-sm text-slate-500">Add your OpenRouter key, then generate — DeepSeek returns JSON and the dashboard updates automatically.</p>
+            </div>
+
+            <div id="results-panel" class="space-y-6">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="card-elevated p-6 shadow-soft-lg">
+                  <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Daily calories</p>
+                  <p id="out-calories" class="mt-2 text-3xl font-semibold tracking-tight text-slate-900">—</p>
+                  <p id="out-cal-note" class="mt-1 text-sm text-slate-500"></p>
+                </div>
+                <div class="card-elevated p-6 shadow-soft-lg">
+                  <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Macro split</p>
+                  <div class="mt-3 flex items-center gap-4">
+                    <div class="relative h-28 w-28 shrink-0">
+                      <canvas id="macro-chart"></canvas>
+                    </div>
+                    <ul id="macro-legend" class="min-w-0 flex-1 space-y-2 text-sm"></ul>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-elevated p-6 shadow-soft-lg">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Weekly energy curve</p>
+                    <p id="trend-subtitle" class="mt-1 text-sm text-slate-500">Seven-day calorie targets from the model</p>
+                  </div>
+                  <span id="trend-badge" class="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800">
+                    <i data-lucide="line-chart" class="h-3.5 w-3.5"></i>
+                    OpenRouter
+                  </span>
+                </div>
+                <div class="relative mt-4 h-52 w-full">
+                  <canvas id="trend-chart"></canvas>
+                </div>
+              </div>
+
+              <div class="card-elevated overflow-hidden shadow-soft-lg">
+                <div class="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-6 py-4">
+                  <h3 class="flex items-center gap-2 font-semibold text-slate-900">
+                    <i data-lucide="calendar-days" class="h-5 w-5 text-brand-600"></i>
+                    Weekly meal plan
+                  </h3>
+                  <span class="rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-800">7 days</span>
+                </div>
+                <div id="meal-plan" class="divide-y divide-slate-100"></div>
+              </div>
+
+              <div class="card-elevated p-6 shadow-soft-lg">
+                <h3 class="flex items-center gap-2 font-semibold text-slate-900">
+                  <i data-lucide="zap" class="h-5 w-5 text-brand-600"></i>
+                  Workout suggestions
+                </h3>
+                <ul id="workout-list" class="mt-4 space-y-3"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Everything in one flow</h2>
+          <p class="mt-3 text-slate-600">Clarity over clutter — tools that feel calm, fast, and intentional.</p>
+        </div>
+        <div class="mt-14 grid gap-6 md:grid-cols-3">
+          <article class="card-elevated group p-8">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-glow transition-transform duration-300 group-hover:scale-105">
+              <i data-lucide="chef-hat" class="h-6 w-6"></i>
+            </div>
+            <h3 class="mt-6 text-xl font-semibold text-slate-900">AI Meal Planning</h3>
+            <p class="mt-3 leading-relaxed text-slate-600">Seasonal menus aligned to your macros, pantry, and prep time — not generic templates.</p>
+          </article>
+          <article class="card-elevated group p-8">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-soft-lg transition-transform duration-300 group-hover:scale-105">
+              <i data-lucide="scan-line" class="h-6 w-6"></i>
+            </div>
+            <h3 class="mt-6 text-xl font-semibold text-slate-900">Smart Nutrition Tracking</h3>
+            <p class="mt-3 leading-relaxed text-slate-600">Automatic variance alerts and weekly insights so you adjust once, not obsess daily.</p>
+          </article>
+          <article class="card-elevated group p-8">
+            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-600 text-white shadow-soft-lg transition-transform duration-300 group-hover:scale-105">
+              <i data-lucide="target" class="h-6 w-6"></i>
+            </div>
+            <h3 class="mt-6 text-xl font-semibold text-slate-900">Personalized Fitness Advice</h3>
+            <p class="mt-3 leading-relaxed text-slate-600">Volume, intensity, and recovery cues matched to your goal and training age.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="border-y border-slate-100/80 bg-gradient-to-b from-white to-slate-50/80 px-4 py-20 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Loved by mindful eaters</h2>
+          <p class="mt-3 text-slate-600">Real stories from people who wanted structure without the noise.</p>
+        </div>
+        <div class="mt-14 grid gap-6 md:grid-cols-3">
+          <figure class="card-elevated p-8">
+            <div class="flex gap-1 text-amber-400">
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+            </div>
+            <blockquote class="mt-4 text-slate-700 leading-relaxed">“Finally something that doesn’t feel like a spreadsheet. The UI is gorgeous and the plans actually fit my vegan kitchen.”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <div class="h-10 w-10 rounded-full bg-gradient-to-br from-brand-200 to-brand-400"></div>
+              <div>
+                <p class="text-sm font-semibold text-slate-900">Elena M.</p>
+                <p class="text-xs text-slate-500">Product designer, Berlin</p>
+              </div>
+            </figcaption>
+          </figure>
+          <figure class="card-elevated p-8">
+            <div class="flex gap-1 text-amber-400">
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+            </div>
+            <blockquote class="mt-4 text-slate-700 leading-relaxed">“I cut prep time in half. The weekly view + workouts together sold me on Pro within a day.”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <div class="h-10 w-10 rounded-full bg-gradient-to-br from-slate-300 to-slate-500"></div>
+              <div>
+                <p class="text-sm font-semibold text-slate-900">James R.</p>
+                <p class="text-xs text-slate-500">Engineering lead, Austin</p>
+              </div>
+            </figcaption>
+          </figure>
+          <figure class="card-elevated p-8">
+            <div class="flex gap-1 text-amber-400">
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+              <i data-lucide="star" class="h-4 w-4 fill-current"></i>
+            </div>
+            <blockquote class="mt-4 text-slate-700 leading-relaxed">“Premium coaching tone without the $200/hr price tag. My trainer even asked what app I’m using.”</blockquote>
+            <figcaption class="mt-6 flex items-center gap-3">
+              <div class="h-10 w-10 rounded-full bg-gradient-to-br from-rose-200 to-amber-200"></div>
+              <div>
+                <p class="text-sm font-semibold text-slate-900">Priya K.</p>
+                <p class="text-xs text-slate-500">Clinical researcher, Singapore</p>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="scroll-mt-24 px-4 py-20 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Simple pricing</h2>
+          <p class="mt-3 text-slate-600">Start free. Upgrade when NutriAI becomes part of your routine.</p>
+        </div>
+        <div class="mt-14 grid gap-6 lg:grid-cols-3">
+          <div class="card-elevated flex flex-col p-8">
+            <p class="text-sm font-medium text-brand-600">Free</p>
+            <p class="mt-2 text-4xl font-semibold tracking-tight text-slate-900">$0</p>
+            <p class="mt-1 text-sm text-slate-500">Forever</p>
+            <ul class="mt-8 flex-1 space-y-3 text-sm text-slate-600">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-500"></i>3 plans / month</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-500"></i>Basic macro view</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-500"></i>Email support</li>
+            </ul>
+            <button type="button" class="btn-ghost mt-8 w-full">Get started</button>
+          </div>
+          <div class="relative flex flex-col overflow-hidden rounded-3xl border-2 border-brand-500/30 bg-gradient-to-b from-white to-brand-50/50 p-8 shadow-glow">
+            <span class="absolute right-4 top-4 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white">Popular</span>
+            <p class="text-sm font-medium text-brand-700">Pro</p>
+            <p class="mt-2 text-4xl font-semibold tracking-tight text-slate-900">$12<span class="text-lg font-normal text-slate-500">/mo</span></p>
+            <p class="mt-1 text-sm text-slate-500">Billed monthly</p>
+            <ul class="mt-8 flex-1 space-y-3 text-sm text-slate-600">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-600"></i>Unlimited AI plans</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-600"></i>Smart grocery lists</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-600"></i>Workout periodization</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-600"></i>Priority chat</li>
+            </ul>
+            <button type="button" class="btn-primary mt-8 w-full">Start Pro trial</button>
+          </div>
+          <div class="card-elevated flex flex-col p-8">
+            <p class="text-sm font-medium text-slate-600">Premium</p>
+            <p class="mt-2 text-4xl font-semibold tracking-tight text-slate-900">$29<span class="text-lg font-normal text-slate-500">/mo</span></p>
+            <p class="mt-1 text-sm text-slate-500">For teams & coaches</p>
+            <ul class="mt-8 flex-1 space-y-3 text-sm text-slate-600">
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-500"></i>Everything in Pro</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-500"></i>API & brand export</li>
+              <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 shrink-0 text-brand-500"></i>1:1 coach handoff</li>
+            </ul>
+            <button type="button" class="btn-ghost mt-8 w-full">Talk to sales</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact CTA -->
+    <section id="contact" class="scroll-mt-24 px-4 pb-20 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-6xl">
+        <div class="relative overflow-hidden rounded-[2rem] border border-brand-100 bg-gradient-to-br from-brand-600 via-brand-500 to-emerald-400 p-10 text-center shadow-soft-lg sm:p-14">
+          <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/20 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-emerald-900/10 blur-3xl"></div>
+          <h2 class="relative text-2xl font-semibold tracking-tight text-white sm:text-3xl">Questions about NutriAI?</h2>
+          <p class="relative mx-auto mt-3 max-w-lg text-brand-50">We read every message. Typical reply under 24 hours.</p>
+          <a href="mailto:hello@nutriaiplanner.com" class="relative mt-8 inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-sm font-semibold text-brand-800 shadow-soft-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl">
+            <i data-lucide="mail" class="h-4 w-4"></i>
+            hello@nutriaiplanner.com
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 bg-white/80 px-4 py-12 backdrop-blur sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-8 sm:flex-row">
+      <div class="flex items-center gap-2">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
+          <i data-lucide="leaf" class="h-4 w-4"></i>
+        </span>
+        <span class="font-semibold text-slate-900">NutriAI Planner</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-slate-600">
+        <a href="#" class="transition-colors hover:text-brand-700">Privacy Policy</a>
+        <a href="#" class="transition-colors hover:text-brand-700">Terms</a>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition-all hover:border-brand-300 hover:text-brand-600 hover:shadow-soft" aria-label="Twitter">
+          <i data-lucide="twitter" class="h-4 w-4"></i>
+        </a>
+        <a href="#" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition-all hover:border-brand-300 hover:text-brand-600 hover:shadow-soft" aria-label="Instagram">
+          <i data-lucide="instagram" class="h-4 w-4"></i>
+        </a>
+        <a href="#" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition-all hover:border-brand-300 hover:text-brand-600 hover:shadow-soft" aria-label="LinkedIn">
+          <i data-lucide="linkedin" class="h-4 w-4"></i>
+        </a>
+      </div>
+    </div>
+    <p class="mt-8 text-center text-xs text-slate-400">© 2026 NutriAI Planner. Demo site — not medical advice.</p>
+  </footer>
+
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      lucide.createIcons();
+
+      var OPENROUTER_MODEL = 'deepseek/deepseek-chat-v3-0324:free';
+      var OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
+      var STORAGE_KEY = 'nutriai_openrouter_key';
+
+      var apiErrorEl = document.getElementById('api-error');
+
+      function hideError() {
+        if (!apiErrorEl) return;
+        apiErrorEl.classList.add('hidden');
+        apiErrorEl.textContent = '';
+      }
+
+      function showError(msg) {
+        if (!apiErrorEl) return;
+        apiErrorEl.textContent = msg;
+        apiErrorEl.classList.remove('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function sanitizeIcon(name) {
+        var s = String(name == null ? 'activity' : name)
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, '');
+        return s.length ? s : 'activity';
+      }
+
+      function getReferer() {
+        try {
+          if (window.location.href && window.location.href.indexOf('file:') !== 0) {
+            return window.location.href;
+          }
+        } catch (e) {}
+        return 'https://localhost/';
+      }
+
+      function parseJsonContent(raw) {
+        if (!raw || typeof raw !== 'string') throw new Error('Empty model response');
+        var trimmed = raw.trim();
+        var j = trimmed;
+        var fence = /^```(?:json)?\s*([\s\S]*?)```$/im.exec(trimmed);
+        if (fence) j = fence[1].trim();
+        return JSON.parse(j);
+      }
+
+      function buildUserPayload(data) {
+        var goalMap = { lose: 'Lose Weight', muscle: 'Build Muscle', healthy: 'Stay Healthy' };
+        var dietMap = { balanced: 'Balanced', vegan: 'Vegan', keto: 'Keto', highprotein: 'High Protein' };
+        return {
+          age: +data.age,
+          heightCm: +data.height,
+          weightKg: +data.weight,
+          gender: data.gender,
+          goal: goalMap[data.goal] || data.goal,
+          dietPreference: dietMap[data.diet] || data.diet,
+        };
+      }
+
+      function fetchPlanFromOpenRouter(profile, apiKey) {
+        var system =
+          'You are an evidence-informed nutrition coach. Output ONLY one JSON object (no markdown fences, no commentary) with exactly this shape:\n' +
+          '{\n' +
+          '  "dailyCalories": number,\n' +
+          '  "summary": string,\n' +
+          '  "macrosPercent": { "protein": number, "carbs": number, "fat": number },\n' +
+          '  "macrosGrams": { "protein": number, "carbs": number, "fat": number },\n' +
+          '  "weeklyCalories": number[],\n' +
+          '  "mealPlan": { "day": string, "breakfast": string, "lunch": string, "dinner": string }[],\n' +
+          '  "workouts": { "title": string, "detail": string, "icon": string }[]\n' +
+          '}\n' +
+          'Rules:\n' +
+          '- Align calories and macros with the user profile, goal, and dietPreference.\n' +
+          '- macrosPercent integers should sum to about 100.\n' +
+          '- mealPlan must have exactly 7 rows in order Monday → Sunday.\n' +
+          '- Each meal string: concise realistic dish (≤ 90 chars), respecting dietPreference.\n' +
+          '- weeklyCalories: exactly 7 integers, realistic day-to-day variance (about ±5–12% around dailyCalories).\n' +
+          '- workouts: exactly 3 objects; icon must be a lucide icon name in kebab-case (e.g. dumbbell, footprints, activity, flame, wind, waves, person-standing, circle-dot, trees, zap).';
+
+        var user = 'Generate the plan JSON for this user:\n' + JSON.stringify(profile);
+
+        return fetch(OPENROUTER_URL, {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + apiKey,
+            'Content-Type': 'application/json',
+            'HTTP-Referer': getReferer(),
+            'X-Title': 'NutriAI Planner',
+          },
+          body: JSON.stringify({
+            model: OPENROUTER_MODEL,
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: user },
+            ],
+            response_format: { type: 'json_object' },
+            temperature: 0.45,
+          }),
+        }).then(function (res) {
+          return res.text().then(function (rawText) {
+            if (!res.ok) {
+              var msg = rawText;
+              try {
+                var e = JSON.parse(rawText);
+                msg = (e.error && e.error.message) || e.message || rawText;
+              } catch (err) {}
+              throw new Error(msg || 'OpenRouter error ' + res.status);
+            }
+            var body = JSON.parse(rawText);
+            var content =
+              body.choices &&
+              body.choices[0] &&
+              body.choices[0].message &&
+              body.choices[0].message.content;
+            return parseJsonContent(content);
+          });
+        });
+      }
+
+      function normalizePlanFromApi(obj) {
+        var mp = obj.macrosPercent || { protein: 30, carbs: 40, fat: 30 };
+        var grams = obj.macrosGrams || { protein: 0, carbs: 0, fat: 0 };
+        var meals = (obj.mealPlan || []).map(function (m) {
+          function mealStr(x) {
+            if (typeof x === 'string') return x;
+            if (x && typeof x.title === 'string') return x.title;
+            return '—';
+          }
+          return {
+            day: m.day || '—',
+            breakfast: mealStr(m.breakfast),
+            lunch: mealStr(m.lunch),
+            dinner: mealStr(m.dinner),
+          };
+        });
+        var workouts = (obj.workouts || []).map(function (w) {
+          var icon = sanitizeIcon(w.icon);
+          return {
+            t: w.title || 'Workout',
+            d: w.detail || '',
+            i: icon,
+          };
+        });
+        var weekly = Array.isArray(obj.weeklyCalories) ? obj.weeklyCalories.map(Number) : null;
+        return {
+          kcal: Math.round(+obj.dailyCalories) || 2000,
+          note: obj.summary || '',
+          protein: Math.round(+grams.protein) || 0,
+          carbs: Math.round(+grams.carbs) || 0,
+          fat: Math.round(+grams.fat) || 0,
+          mp: { p: Math.round(+mp.protein) || 0, c: Math.round(+mp.carbs) || 0, f: Math.round(+mp.fat) || 0 },
+          meals: meals,
+          workouts: workouts,
+          weeklyTrend: weekly && weekly.length === 7 ? weekly : null,
+          fromApi: true,
+        };
+      }
+
+      let chartInstance = null;
+      let trendChartInstance = null;
+
+      function renderTrendChart(baseKcal, weeklyOptional) {
+        const ctx = document.getElementById('trend-chart');
+        if (!ctx) return;
+        if (trendChartInstance) trendChartInstance.destroy();
+        const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        var data;
+        if (weeklyOptional && weeklyOptional.length === 7) {
+          data = weeklyOptional;
+        } else {
+          data = labels.map(function (_, i) {
+            return baseKcal + Math.round(55 * Math.sin(i * 0.9)) + (i % 3) * 18 - 25;
+          });
+        }
+        trendChartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Daily target (kcal)',
+              data: data,
+              fill: true,
+              tension: 0.42,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(16, 185, 129, 0.14)',
+              borderWidth: 2,
+              pointBackgroundColor: '#10b981',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: 'index' },
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                beginAtZero: false,
+                grid: { color: 'rgba(148, 163, 184, 0.18)' },
+                ticks: { font: { size: 11 }, color: '#64748b' },
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11 }, color: '#64748b' },
+              },
+            },
+          },
+        });
+      }
+
+      function renderChart(p, c, f, mp) {
+        const ctx = document.getElementById('macro-chart');
+        if (!ctx) return;
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Protein', 'Carbs', 'Fat'],
+            datasets: [{
+              data: [mp.p, mp.c, mp.f],
+              backgroundColor: ['#059669', '#34d399', '#6ee7b7'],
+              borderWidth: 0,
+              hoverOffset: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: '68%',
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (x) => x.label + ': ' + x.raw + '%' } } },
+          },
+        });
+      }
+
+      function renderResults(plan) {
+        document.getElementById('out-calories').textContent = plan.kcal.toLocaleString() + ' kcal';
+        document.getElementById('out-cal-note').textContent = plan.note;
+
+        const leg = document.getElementById('macro-legend');
+        leg.innerHTML = [
+          { l: 'Protein', v: plan.protein + 'g', c: 'bg-brand-700' },
+          { l: 'Carbs', v: plan.carbs + 'g', c: 'bg-brand-500' },
+          { l: 'Fat', v: plan.fat + 'g', c: 'bg-brand-300' },
+        ].map((x) => `
+          <li class="flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2 text-slate-600"><span class="h-2.5 w-2.5 rounded-full ${x.c}"></span>${x.l}</span>
+            <span class="font-semibold text-slate-900">${x.v}</span>
+          </li>`).join('');
+
+        renderChart(plan.protein, plan.carbs, plan.fat, plan.mp);
+        renderTrendChart(plan.kcal, plan.weeklyTrend);
+
+        var trendBadge = document.getElementById('trend-badge');
+        var trendSub = document.getElementById('trend-subtitle');
+        if (trendBadge) {
+          trendBadge.innerHTML =
+            '<i data-lucide="line-chart" class="h-3.5 w-3.5"></i> ' +
+            (plan.fromApi ? 'DeepSeek (free)' : 'Offline');
+        }
+        if (trendSub) {
+          trendSub.textContent = plan.fromApi
+            ? 'Seven-day calorie targets from model JSON (weeklyCalories)'
+            : 'Estimated curve (offline template)';
+        }
+
+        const mealEl = document.getElementById('meal-plan');
+        mealEl.innerHTML = plan.meals.map((m) => `
+          <div class="px-6 py-4 transition-colors hover:bg-slate-50/80">
+            <p class="text-sm font-semibold text-slate-900">${escapeHtml(m.day)}</p>
+            <div class="mt-2 grid gap-2 sm:grid-cols-3">
+              <div class="rounded-xl border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
+                <span class="text-slate-400">Breakfast</span>
+                <p class="mt-0.5 font-medium text-slate-800">${escapeHtml(m.breakfast)}</p>
+              </div>
+              <div class="rounded-xl border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
+                <span class="text-slate-400">Lunch</span>
+                <p class="mt-0.5 font-medium text-slate-800">${escapeHtml(m.lunch)}</p>
+              </div>
+              <div class="rounded-xl border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
+                <span class="text-slate-400">Dinner</span>
+                <p class="mt-0.5 font-medium text-slate-800">${escapeHtml(m.dinner)}</p>
+              </div>
+            </div>
+          </div>`).join('');
+
+        const wo = document.getElementById('workout-list');
+        wo.innerHTML = plan.workouts.map((w) => `
+          <li class="flex gap-3 rounded-2xl border border-slate-100 bg-slate-50/40 p-4">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-sm">
+              <i data-lucide="${escapeHtml(w.i)}" class="h-5 w-5"></i>
+            </span>
+            <div>
+              <p class="font-medium text-slate-900">${escapeHtml(w.t)}</p>
+              <p class="text-sm text-slate-500">${escapeHtml(w.d)}</p>
+            </div>
+          </li>`).join('');
+
+        lucide.createIcons();
+      }
+
+      function showResults() {
+        document.getElementById('results-placeholder').style.display = 'none';
+        const panel = document.getElementById('results-panel');
+        panel.classList.add('visible');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      document.getElementById('plan-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        hideError();
+
+        var fd = new FormData(e.target);
+        var data = {
+          age: fd.get('age'),
+          height: fd.get('height'),
+          weight: fd.get('weight'),
+          gender: fd.get('gender'),
+          goal: fd.get('goal'),
+          diet: fd.get('diet'),
+        };
+
+        var keyInput = document.getElementById('openrouter-key');
+        var key = (keyInput && keyInput.value.trim()) || '';
+        if (!key) {
+          showError('Please paste your OpenRouter API key (starts with sk-or-…).');
+          keyInput && keyInput.focus();
+          return;
+        }
+
+        var btn = document.getElementById('btn-generate');
+        var origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML =
+          '<i data-lucide="loader-circle" class="h-5 w-5 shrink-0 animate-spin"></i><span>Generating…</span>';
+        lucide.createIcons();
+
+        var profile = buildUserPayload(data);
+
+        fetchPlanFromOpenRouter(profile, key)
+          .then(function (apiObj) {
+            var plan = normalizePlanFromApi(apiObj);
+            var remember = document.getElementById('remember-key');
+            if (remember && remember.checked) {
+              try {
+                sessionStorage.setItem(STORAGE_KEY, key);
+              } catch (err) {}
+            }
+            renderResults(plan);
+            showResults();
+          })
+          .catch(function (err) {
+            console.error(err);
+            showError(err.message || String(err));
+          })
+          .finally(function () {
+            btn.disabled = false;
+            btn.innerHTML = origHtml;
+            lucide.createIcons();
+          });
+      });
+
+      document.getElementById('btn-try-demo').addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector('[name="age"]').value = 32;
+        document.querySelector('[name="gender"]').value = 'female';
+        document.querySelector('[name="height"]').value = 165;
+        document.querySelector('[name="weight"]').value = 58;
+        document.querySelector('[name="goal"][value="healthy"]').checked = true;
+        document.querySelector('[name="diet"]').value = 'balanced';
+        var keyInput = document.getElementById('openrouter-key');
+        if (keyInput && !keyInput.value.trim()) {
+          showError('Add your OpenRouter API key, then Try Demo will submit the sample profile.');
+          keyInput.focus();
+          document.getElementById('planner').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        hideError();
+        document.getElementById('plan-form').requestSubmit();
+      });
+
+      (function initKeyFromSession() {
+        var inp = document.getElementById('openrouter-key');
+        try {
+          var saved = sessionStorage.getItem(STORAGE_KEY);
+          if (saved && inp) inp.value = saved;
+        } catch (err) {}
+      })();
+    })();
+  </script>
+</body>
+</html>
